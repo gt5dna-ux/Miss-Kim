@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>마케팅팀 주간회의 - 회의록</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9ff;
+            --bg-tertiary: rgba(255, 255, 255, 0.7);
+            --text-primary: #1a1a2e;
+            --text-secondary: #666680;
+            --accent-color: #4a90e2;
+            --accent-dark: #357abd;
+            --border-color: rgba(74, 144, 226, 0.2);
+            --shadow-sm: 0 2px 8px rgba(74, 144, 226, 0.12);
+            --shadow-md: 0 8px 24px rgba(74, 144, 226, 0.18);
+            --shadow-lg: 0 16px 48px rgba(74, 144, 226, 0.2);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f0f23;
+            --bg-secondary: #1a1a3e;
+            --bg-tertiary: rgba(74, 144, 226, 0.08);
+            --text-primary: #e0e0e0;
+            --text-secondary: #b0b0c8;
+            --accent-color: #6eb3f5;
+            --accent-dark: #5a9fd4;
+            --border-color: rgba(110, 179, 245, 0.15);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(74, 144, 226, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(74, 144, 226, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--bg-tertiary);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent-color);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .meeting-meta {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meta-label {
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .card {
+            background: var(--bg-tertiary);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 28px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-sm);
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-color);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-dark));
+            border-radius: 2px;
+        }
+
+        /* 논의 내용 섹션 */
+        .summary-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .summary-text p {
+            margin-bottom: 12px;
+        }
+
+        .summary-text strong {
+            color: var(--accent-color);
+        }
+
+        /* 액션 아이템 테이블 */
+        .action-table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+        }
+
+        .action-table thead {
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%);
+            color: white;
+        }
+
+        .action-table th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .action-table th:nth-child(1) { width: 25%; }
+        .action-table th:nth-child(2) { width: 45%; }
+        .action-table th:nth-child(3) { width: 30%; }
+
+        .action-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .action-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .action-table tbody tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .action-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .assignee {
+            font-weight: 600;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .assignee::before {
+            content: '👤';
+            font-size: 12px;
+        }
+
+        .task-name {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .deadline {
+            background: var(--bg-secondary);
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .deadline-urgent {
+            background: rgba(255, 87, 87, 0.15);
+            color: #ff5757;
+            border-color: rgba(255, 87, 87, 0.3);
+        }
+
+        .deadline-upcoming {
+            background: rgba(255, 193, 7, 0.15);
+            color: #ffc107;
+            border-color: rgba(255, 193, 7, 0.3);
+        }
+
+        .deadline-normal {
+            background: rgba(76, 175, 80, 0.15);
+            color: #4caf50;
+            border-color: rgba(76, 175, 80, 0.3);
+        }
+
+        /* 추가 정보 섹션 */
+        .highlights {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .highlight-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .highlight-item strong {
+            color: var(--accent-color);
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        /* 내비게이션 탭 메뉴 */
+        .nav-tabs {
+            background: var(--bg-tertiary);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 500;
+            padding: 0;
+            margin: 0;
+        }
+
+        .nav-tabs-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            padding: 0 20px;
+            gap: 0;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 16px;
+            text-align: center;
+            border-bottom: 3px solid transparent;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            color: var(--accent-color);
+            background: var(--bg-secondary);
+        }
+
+        .nav-tab.active {
+            color: white;
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%);
+            border-bottom-color: white;
+            box-shadow: 0 -2px 8px rgba(74, 144, 226, 0.2) inset;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 13px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-link {
+            color: var(--accent-color);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .footer-link:hover {
+            text-decoration: underline;
+        }
+
+        .print-button {
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .print-button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* 인쇄 스타일 */
+        @media print {
+            body::before,
+            .theme-toggle,
+            .footer {
+                display: none;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .card {
+                page-break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ccc;
+                backdrop-filter: none;
+                background: white;
+            }
+
+            .action-table th {
+                background: #4a90e2 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            a {
+                color: #4a90e2;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .meeting-meta {
+                gap: 15px;
+            }
+
+            .action-table th,
+            .action-table td {
+                padding: 12px;
+                font-size: 13px;
+            }
+
+            .action-table th:nth-child(1) { width: 20%; }
+            .action-table th:nth-child(2) { width: 50%; }
+            .action-table th:nth-child(3) { width: 30%; }
+
+            .card {
+                padding: 20px;
+            }
+
+            .theme-toggle {
+                top: 10px;
+                right: 10px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" id="themeToggle" title="다크/라이트 모드 전환">🌙</button>
+
+    <nav class="nav-tabs">
+        <div class="nav-tabs-container">
+            <a href="dashboard.html" class="nav-tab" id="nav-dashboard">
+                📊 업무 현황
+            </a>
+            <a href="meeting-result.html" class="nav-tab" id="nav-meeting">
+                📋 회의록
+            </a>
+            <a href="chart.html" class="nav-tab" id="nav-chart">
+                📈 매출 현황
+            </a>
+            <a href="diagram.html" class="nav-tab" id="nav-diagram">
+                🔄 업무 프로세스
+            </a>
+            <a href="report.html" class="nav-tab" id="nav-report">
+                📊 사이트 분석
+            </a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header">
+            <h1>📋 마케팅팀 주간회의</h1>
+            <div class="meeting-meta">
+                <div class="meta-item">
+                    <span class="meta-label">📅 날짜:</span>
+                    <span>2026년 3월 10일 (월)</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">👥 참석:</span>
+                    <span>김대리, 이과장, 박사원, 정팀장</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 지난주 진행사항 -->
+        <div class="card">
+            <div class="card-title">지난주 진행사항</div>
+            <div class="summary-text">
+                <p>
+                    <strong>SNS 광고 캠페인 A/B 테스트</strong> 완료 — B안(영상형)이 A안(이미지형) 대비 클릭률 <strong>2.3배</strong> 높은 성과 확인
+                </p>
+                <p>
+                    <strong>블로그 콘텐츠 3건</strong> 발행 완료 및 <strong>인플루언서 협업 제안서 3곳 발송</strong> 중 푸드스타일리 김OO로부터 긍정적 회신 접수
+                </p>
+            </div>
+        </div>
+
+        <!-- 주요 논의 내용 -->
+        <div class="card">
+            <div class="card-title">주요 논의 내용</div>
+            <div class="highlights">
+                <div class="highlight-item">
+                    <strong>🎬 4월 신제품 런칭</strong>
+                    사전 티저 시작 시점을 3월 넷째 주(3/24)부터 진행하기로 결정
+                </div>
+                <div class="highlight-item">
+                    <strong>💰 예산 조정</strong>
+                    영상 제작비 추가 200만원 요청 예정
+                </div>
+                <div class="highlight-item">
+                    <strong>⏳ 차기 회의</strong>
+                    3월 17일(월) 오전 10시에 3월 프로모션 기획안 검토 예정
+                </div>
+            </div>
+        </div>
+
+        <!-- 액션 아이템 -->
+        <div class="card">
+            <div class="card-title">액션 아이템</div>
+            <table class="action-table">
+                <thead>
+                    <tr>
+                        <th>담당자</th>
+                        <th>할 일</th>
+                        <th>기한</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="assignee">박사원</span></td>
+                        <td><span class="task-name">B안 기반으로 영상 광고 3개 추가 제작</span></td>
+                        <td><span class="deadline deadline-normal">유동적</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="assignee">이과장</span></td>
+                        <td><span class="task-name">인플루언서(푸드스타일리 김OO) 미팅 일정 확정</span></td>
+                        <td><span class="deadline deadline-urgent">3월 14일(금)</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="assignee">김대리</span></td>
+                        <td><span class="task-name">3월 프로모션 기획안 초안 작성</span></td>
+                        <td><span class="deadline deadline-urgent">3월 12일(수)</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="assignee">박사원</span></td>
+                        <td><span class="task-name">경쟁사 C사 신규 캠페인 분석</span></td>
+                        <td><span class="deadline deadline-normal">3월 16일까지</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <button class="print-button" onclick="window.print()">🖨️ 인쇄</button>
+            <a href="dashboard.html" class="footer-link">← 대시보드로 돌아가기</a>
+        </div>
+    </div>
+
+    <script>
+        // 다크모드 토글 (다른 페이지와 동일)
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlElement = document.documentElement;
+
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        htmlElement.setAttribute('data-theme', savedTheme);
+        updateThemeToggle(savedTheme);
+
+        function updateThemeToggle(theme) {
+            themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            htmlElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeToggle(newTheme);
+        });
+
+        // 현재 페이지에 따라 활성 탭 표시
+        function setActiveNav() {
+            const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
+
+            // 모든 탭에서 active 클래스 제거
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // 현재 페이지에 해당하는 탭에 active 클래스 추가
+            if (currentPage === 'dashboard.html' || currentPage === '') {
+                document.getElementById('nav-dashboard').classList.add('active');
+            } else if (currentPage === 'meeting-result.html') {
+                document.getElementById('nav-meeting').classList.add('active');
+            } else if (currentPage === 'chart.html') {
+                document.getElementById('nav-chart').classList.add('active');
+            } else if (currentPage === 'diagram.html') {
+                document.getElementById('nav-diagram').classList.add('active');
+            } else if (currentPage === 'report.html') {
+                document.getElementById('nav-report').classList.add('active');
+            }
+        }
+
+        // 페이지 로드 후 활성 탭 설정
+        document.addEventListener('DOMContentLoaded', setActiveNav);
+        window.addEventListener('load', setActiveNav);
+    </script>
+</body>
+</html>

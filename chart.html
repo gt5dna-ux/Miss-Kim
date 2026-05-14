@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>매출 분석 차트</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9ff;
+            --bg-tertiary: rgba(255, 255, 255, 0.7);
+            --text-primary: #1a1a2e;
+            --text-secondary: #666680;
+            --accent-color: #4a90e2;
+            --accent-dark: #357abd;
+            --accent-green: #2ecc71;
+            --border-color: rgba(74, 144, 226, 0.2);
+            --shadow-sm: 0 2px 8px rgba(74, 144, 226, 0.12);
+            --shadow-md: 0 8px 24px rgba(74, 144, 226, 0.18);
+            --shadow-lg: 0 16px 48px rgba(74, 144, 226, 0.2);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f0f23;
+            --bg-secondary: #1a1a3e;
+            --bg-tertiary: rgba(74, 144, 226, 0.08);
+            --text-primary: #e0e0e0;
+            --text-secondary: #b0b0c8;
+            --accent-color: #6eb3f5;
+            --accent-dark: #5a9fd4;
+            --accent-green: #4ade80;
+            --border-color: rgba(110, 179, 245, 0.15);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(74, 144, 226, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(74, 144, 226, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--bg-tertiary);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent-color);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 40px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(550px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--bg-tertiary);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-sm);
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .card:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .card:hover {
+            border-color: var(--accent-color);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-green));
+            border-radius: 2px;
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-green) 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            animation: fadeInUp 0.6s ease 0.2s both;
+            grid-column: 1 / -1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 6px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            font-size: 13px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        /* 내비게이션 탭 메뉴 */
+        .nav-tabs {
+            background: var(--bg-tertiary);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 500;
+            padding: 0;
+            margin: 0;
+        }
+
+        .nav-tabs-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            padding: 0 20px;
+            gap: 0;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 16px;
+            text-align: center;
+            border-bottom: 3px solid transparent;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            color: var(--accent-color);
+            background: var(--bg-secondary);
+        }
+
+        .nav-tab.active {
+            color: white;
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%);
+            border-bottom-color: white;
+            box-shadow: 0 -2px 8px rgba(74, 144, 226, 0.2) inset;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 13px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.6s ease 0.3s both;
+        }
+
+        .footer-link {
+            color: var(--accent-color);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .footer-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 1024px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .theme-toggle {
+                top: 10px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" id="themeToggle" title="다크/라이트 모드 전환">🌙</button>
+
+    <nav class="nav-tabs">
+        <div class="nav-tabs-container">
+            <a href="dashboard.html" class="nav-tab" id="nav-dashboard">
+                📊 업무 현황
+            </a>
+            <a href="meeting-result.html" class="nav-tab" id="nav-meeting">
+                📋 회의록
+            </a>
+            <a href="chart.html" class="nav-tab" id="nav-chart">
+                📈 매출 현황
+            </a>
+            <a href="diagram.html" class="nav-tab" id="nav-diagram">
+                🔄 업무 프로세스
+            </a>
+            <a href="report.html" class="nav-tab" id="nav-report">
+                📊 사이트 분석
+            </a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header">
+            <h1>📊 매출 분석 대시보드</h1>
+            <p>2026년 1월 ~ 2월 매출 현황</p>
+        </div>
+
+        <div class="charts-grid">
+            <!-- 월별 매출 추이 -->
+            <div class="card">
+                <div class="card-title">📈 월별 매출 추이</div>
+                <div class="chart-container">
+                    <canvas id="lineChart"></canvas>
+                </div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #4a90e2;"></div>
+                        <span>매출액</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #2ecc71;"></div>
+                        <span>판매량</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 제품별 매출 비교 -->
+            <div class="card">
+                <div class="card-title">📊 제품별 매출 비교</div>
+                <div class="chart-container">
+                    <canvas id="barChart"></canvas>
+                </div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #4a90e2;"></div>
+                        <span>전자기기</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #2ecc71;"></div>
+                        <span>생활용품</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 통계 카드 -->
+        <div class="stats-card">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalSales">0</div>
+                    <div class="stat-label">총 매출액</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalQuantity">0</div>
+                    <div class="stat-label">총 판매량</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="avgOrder">0</div>
+                    <div class="stat-label">평균 주문액</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="topProduct">-</div>
+                    <div class="stat-label">최고 제품</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <a href="dashboard.html" class="footer-link">← 대시보드로 돌아가기</a>
+            <span>|</span>
+            <span>📅 2026년 1월 5일 ~ 2월 10일</span>
+        </div>
+    </div>
+
+    <script>
+        // 다크모드 토글
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlElement = document.documentElement;
+
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        htmlElement.setAttribute('data-theme', savedTheme);
+        updateThemeToggle(savedTheme);
+
+        function updateThemeToggle(theme) {
+            themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            htmlElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeToggle(newTheme);
+            redrawCharts();
+        });
+
+        // 현재 페이지에 따라 활성 탭 표시
+        function setActiveNav() {
+            const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
+
+            // 모든 탭에서 active 클래스 제거
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // 현재 페이지에 해당하는 탭에 active 클래스 추가
+            if (currentPage === 'dashboard.html' || currentPage === '') {
+                document.getElementById('nav-dashboard').classList.add('active');
+            } else if (currentPage === 'meeting-result.html') {
+                document.getElementById('nav-meeting').classList.add('active');
+            } else if (currentPage === 'chart.html') {
+                document.getElementById('nav-chart').classList.add('active');
+            } else if (currentPage === 'diagram.html') {
+                document.getElementById('nav-diagram').classList.add('active');
+            } else if (currentPage === 'report.html') {
+                document.getElementById('nav-report').classList.add('active');
+            }
+        }
+
+        // 페이지 로드 후 활성 탭 설정
+        window.addEventListener('load', setActiveNav);
+
+        // 매출 데이터
+        const salesData = [
+            { date: "2026-01-05", product: "무선 이어폰", category: "전자기기", quantity: 45, price: 89000, sales: 4005000 },
+            { date: "2026-01-05", product: "보조배터리", category: "전자기기", quantity: 32, price: 35000, sales: 1120000 },
+            { date: "2026-01-05", product: "텀블러", category: "생활용품", quantity: 78, price: 25000, sales: 1950000 },
+            { date: "2026-01-08", product: "무선 이어폰", category: "전자기기", quantity: 52, price: 89000, sales: 4628000 },
+            { date: "2026-01-08", product: "블루투스 스피커", category: "전자기기", quantity: 18, price: 120000, sales: 2160000 },
+            { date: "2026-01-08", product: "텀블러", category: "생활용품", quantity: 65, price: 25000, sales: 1625000 },
+            { date: "2026-01-12", product: "보조배터리", category: "전자기기", quantity: 41, price: 35000, sales: 1435000 },
+            { date: "2026-01-12", product: "무선 충전기", category: "전자기기", quantity: 29, price: 45000, sales: 1305000 },
+            { date: "2026-01-12", product: "에코백", category: "생활용품", quantity: 93, price: 15000, sales: 1395000 },
+            { date: "2026-01-15", product: "무선 이어폰", category: "전자기기", quantity: 38, price: 89000, sales: 3382000 },
+            { date: "2026-01-15", product: "블루투스 스피커", category: "전자기기", quantity: 22, price: 120000, sales: 2640000 },
+            { date: "2026-01-15", product: "텀블러", category: "생활용품", quantity: 84, price: 25000, sales: 2100000 },
+            { date: "2026-01-19", product: "보조배터리", category: "전자기기", quantity: 55, price: 35000, sales: 1925000 },
+            { date: "2026-01-19", product: "에코백", category: "생활용품", quantity: 110, price: 15000, sales: 1650000 },
+            { date: "2026-01-19", product: "무선 충전기", category: "전자기기", quantity: 33, price: 45000, sales: 1485000 },
+            { date: "2026-01-22", product: "무선 이어폰", category: "전자기기", quantity: 61, price: 89000, sales: 5429000 },
+            { date: "2026-01-22", product: "텀블러", category: "생활용품", quantity: 72, price: 25000, sales: 1800000 },
+            { date: "2026-01-22", product: "블루투스 스피커", category: "전자기기", quantity: 15, price: 120000, sales: 1800000 },
+            { date: "2026-01-26", product: "보조배터리", category: "전자기기", quantity: 48, price: 35000, sales: 1680000 },
+            { date: "2026-01-26", product: "에코백", category: "생활용품", quantity: 88, price: 15000, sales: 1320000 },
+            { date: "2026-01-26", product: "무선 충전기", category: "전자기기", quantity: 37, price: 45000, sales: 1665000 },
+            { date: "2026-02-01", product: "무선 이어폰", category: "전자기기", quantity: 70, price: 89000, sales: 6230000 },
+            { date: "2026-02-01", product: "텀블러", category: "생활용품", quantity: 95, price: 25000, sales: 2375000 },
+            { date: "2026-02-01", product: "보조배터리", category: "전자기기", quantity: 43, price: 35000, sales: 1505000 },
+            { date: "2026-02-05", product: "블루투스 스피커", category: "전자기기", quantity: 25, price: 120000, sales: 3000000 },
+            { date: "2026-02-05", product: "에코백", category: "생활용품", quantity: 120, price: 15000, sales: 1800000 },
+            { date: "2026-02-05", product: "무선 충전기", category: "전자기기", quantity: 31, price: 45000, sales: 1395000 },
+            { date: "2026-02-10", product: "무선 이어폰", category: "전자기기", quantity: 58, price: 89000, sales: 5162000 },
+            { date: "2026-02-10", product: "텀블러", category: "생활용품", quantity: 67, price: 25000, sales: 1675000 },
+            { date: "2026-02-10", product: "보조배터리", category: "전자기기", quantity: 39, price: 35000, sales: 1365000 }
+        ];
+
+        // 숫자 포맷팅 (쉼표 추가)
+        function formatNumber(num) {
+            return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        // 월별 데이터 집계
+        function aggregateByMonth() {
+            const monthlyData = {};
+            salesData.forEach(item => {
+                const month = item.date.substring(0, 7); // "2026-01" 형태
+                if (!monthlyData[month]) {
+                    monthlyData[month] = { sales: 0, quantity: 0 };
+                }
+                monthlyData[month].sales += item.sales;
+                monthlyData[month].quantity += item.quantity;
+            });
+            return monthlyData;
+        }
+
+        // 제품별 데이터 집계
+        function aggregateByProduct() {
+            const productData = {};
+            salesData.forEach(item => {
+                if (!productData[item.product]) {
+                    productData[item.product] = { sales: 0, category: item.category, quantity: 0 };
+                }
+                productData[item.product].sales += item.sales;
+                productData[item.product].quantity += item.quantity;
+            });
+            return productData;
+        }
+
+        // 차트 그리기 함수들
+        function drawLineChart() {
+            const canvas = document.getElementById('lineChart');
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+
+            canvas.width = canvas.offsetWidth * dpr;
+            canvas.height = 350 * dpr;
+            ctx.scale(dpr, dpr);
+
+            const monthlyData = aggregateByMonth();
+            const months = Object.keys(monthlyData).sort();
+            const salesValues = months.map(m => monthlyData[m].sales);
+            const quantityValues = months.map(m => monthlyData[m].quantity);
+
+            const isDark = htmlElement.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#b0b0c8' : '#666680';
+            const gridColor = isDark ? 'rgba(110, 179, 245, 0.1)' : 'rgba(74, 144, 226, 0.1)';
+            const lineColor1 = isDark ? '#6eb3f5' : '#4a90e2';
+            const lineColor2 = isDark ? '#4ade80' : '#2ecc71';
+
+            const padding = 60;
+            const width = canvas.offsetWidth - padding * 2;
+            const height = 350 - padding * 2;
+
+            // 그리드와 축
+            ctx.strokeStyle = gridColor;
+            ctx.lineWidth = 1;
+            ctx.fillStyle = textColor;
+            ctx.font = '12px system-ui';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+
+            // Y축 그리드 및 레이블
+            const maxSales = Math.max(...salesValues);
+            const ySteps = 5;
+            for (let i = 0; i <= ySteps; i++) {
+                const y = padding + height - (height * i) / ySteps;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(canvas.offsetWidth - padding, y);
+                ctx.stroke();
+
+                const value = (maxSales * i) / ySteps / 1000000;
+                ctx.fillText(`${value.toFixed(0)}M`, padding - 40, y - 6);
+            }
+
+            // X축 레이블
+            const xStep = width / (months.length - 1 || 1);
+            months.forEach((month, i) => {
+                const x = padding + i * xStep;
+                ctx.fillText(month, x, canvas.offsetHeight - 40);
+            });
+
+            // 선 그리기 함수
+            function drawLine(values, color, offset = 0) {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+
+                const maxValue = Math.max(...values);
+                values.forEach((value, i) => {
+                    const x = padding + i * xStep;
+                    const y = padding + height - (height * value) / maxSales + offset;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+
+                // 점 그리기
+                ctx.fillStyle = color;
+                values.forEach((value, i) => {
+                    const x = padding + i * xStep;
+                    const y = padding + height - (height * value) / maxSales + offset;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            drawLine(salesValues, lineColor1);
+        }
+
+        function drawBarChart() {
+            const canvas = document.getElementById('barChart');
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+
+            canvas.width = canvas.offsetWidth * dpr;
+            canvas.height = 350 * dpr;
+            ctx.scale(dpr, dpr);
+
+            const productData = aggregateByProduct();
+            const products = Object.keys(productData).sort((a, b) => productData[b].sales - productData[a].sales);
+
+            const isDark = htmlElement.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#b0b0c8' : '#666680';
+            const gridColor = isDark ? 'rgba(110, 179, 245, 0.1)' : 'rgba(74, 144, 226, 0.1)';
+            const barColor1 = isDark ? '#6eb3f5' : '#4a90e2';
+            const barColor2 = isDark ? '#4ade80' : '#2ecc71';
+
+            const padding = 60;
+            const width = canvas.offsetWidth - padding * 2;
+            const height = 350 - padding * 2;
+
+            // Y축 그리드
+            ctx.strokeStyle = gridColor;
+            ctx.lineWidth = 1;
+            ctx.fillStyle = textColor;
+            ctx.font = '12px system-ui';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+
+            const maxSales = Math.max(...products.map(p => productData[p].sales));
+            const ySteps = 5;
+            for (let i = 0; i <= ySteps; i++) {
+                const y = padding + height - (height * i) / ySteps;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(canvas.offsetWidth - padding, y);
+                ctx.stroke();
+
+                const value = (maxSales * i) / ySteps / 1000000;
+                ctx.fillText(`${value.toFixed(0)}M`, padding - 40, y - 6);
+            }
+
+            // 막대 그리기
+            const barWidth = width / (products.length * 2 - 0.5);
+            const spacing = barWidth * 0.2;
+
+            products.forEach((product, i) => {
+                const data = productData[product];
+                const x = padding + i * (barWidth * 2 + spacing);
+                const barHeight = (height * data.sales) / maxSales;
+                const y = padding + height - barHeight;
+
+                // 카테고리에 따른 색상
+                const color = data.category === "전자기기" ? barColor1 : barColor2;
+                ctx.fillStyle = color;
+                ctx.fillRect(x, y, barWidth * 1.8, barHeight);
+
+                // X축 레이블
+                ctx.fillStyle = textColor;
+                ctx.font = 'bold 12px system-ui';
+                ctx.textAlign = 'center';
+                const productLabel = product.length > 10 ? product.substring(0, 10) + '...' : product;
+                ctx.fillText(productLabel, x + barWidth * 0.9, canvas.offsetHeight - 40);
+            });
+        }
+
+        function redrawCharts() {
+            drawLineChart();
+            drawBarChart();
+        }
+
+        // 통계 계산
+        function updateStats() {
+            const totalSales = salesData.reduce((sum, item) => sum + item.sales, 0);
+            const totalQuantity = salesData.reduce((sum, item) => sum + item.quantity, 0);
+            const avgOrder = totalSales / salesData.length;
+
+            // 가장 많이 팔린 제품
+            const productData = aggregateByProduct();
+            const topProduct = Object.keys(productData).reduce((max, product) => {
+                return productData[product].sales > productData[max].sales ? product : max;
+            });
+
+            document.getElementById('totalSales').textContent = formatNumber(totalSales / 1000000) + 'M';
+            document.getElementById('totalQuantity').textContent = formatNumber(totalQuantity);
+            document.getElementById('avgOrder').textContent = formatNumber(avgOrder);
+            document.getElementById('topProduct').textContent = topProduct.substring(0, 8);
+        }
+
+        // 초기화
+        window.addEventListener('load', () => {
+            redrawCharts();
+            updateStats();
+        });
+
+        // 창 크기 변경 시 차트 다시 그리기
+        window.addEventListener('resize', redrawCharts);
+    </script>
+</body>
+</html>

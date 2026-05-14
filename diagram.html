@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>업무 프로세스 — 마케팅팀</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary:    #ffffff;
+            --bg-secondary:  #f8f9ff;
+            --bg-tertiary:   rgba(255,255,255,0.7);
+            --text-primary:  #1a1a2e;
+            --text-secondary:#666680;
+            --accent-color:  #4a90e2;
+            --accent-dark:   #357abd;
+            --border-color:  rgba(74,144,226,0.2);
+            --shadow-sm: 0 2px 8px  rgba(74,144,226,0.12);
+            --shadow-md: 0 8px 24px rgba(74,144,226,0.18);
+            --shadow-lg: 0 16px 48px rgba(74,144,226,0.2);
+            --phase-1: #4a90e2;
+            --phase-2: #2ecc71;
+            --phase-3: #e67e22;
+            --phase-4: #9b59b6;
+        }
+        [data-theme="dark"] {
+            --bg-primary:    #0f0f23;
+            --bg-secondary:  #1a1a3e;
+            --bg-tertiary:   rgba(74,144,226,0.08);
+            --text-primary:  #e0e0e0;
+            --text-secondary:#b0b0c8;
+            --accent-color:  #6eb3f5;
+            --accent-dark:   #5a9fd4;
+            --border-color:  rgba(110,179,245,0.15);
+            --shadow-sm: 0 2px 8px  rgba(0,0,0,0.4);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.5);
+            --shadow-lg: 0 16px 48px rgba(0,0,0,0.6);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background:
+                radial-gradient(circle at 15% 50%, rgba(74,144,226,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 85% 80%, rgba(74,144,226,0.05) 0%, transparent 50%);
+            pointer-events: none; z-index: 0;
+        }
+
+        /* ── Theme toggle ── */
+        .theme-toggle {
+            position: fixed; top: 20px; right: 20px; z-index: 1000;
+            background: var(--bg-tertiary); backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color); border-radius: 50px;
+            padding: 8px 12px; cursor: pointer; font-size: 20px;
+            transition: all .3s ease; box-shadow: var(--shadow-sm);
+        }
+        .theme-toggle:hover { transform: scale(1.1); box-shadow: var(--shadow-md); border-color: var(--accent-color); }
+
+        /* ── Nav tabs ── */
+        .nav-tabs {
+            background: var(--bg-tertiary); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky; top: 0; z-index: 500;
+        }
+        .nav-tabs-container {
+            max-width: 1400px; margin: 0 auto;
+            display: flex; padding: 0 20px;
+        }
+        .nav-tab {
+            flex: 1; padding: 16px; text-align: center;
+            border-bottom: 3px solid transparent;
+            color: var(--text-secondary); text-decoration: none;
+            font-weight: 600; font-size: 14px;
+            transition: all .3s ease; white-space: nowrap;
+        }
+        .nav-tab:hover { color: var(--accent-color); background: var(--bg-secondary); }
+        .nav-tab.active {
+            color: white;
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%);
+            border-bottom-color: white;
+        }
+
+        /* ── Page layout ── */
+        .container {
+            max-width: 1200px; margin: 0 auto;
+            padding: 40px 20px 60px; position: relative; z-index: 1;
+        }
+
+        .page-header {
+            text-align: center; margin-bottom: 50px;
+            animation: fadeInDown .8s ease;
+        }
+        .page-header h1 {
+            font-size: 40px; font-weight: 700; margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--accent-color), var(--phase-4));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .page-header p { color: var(--text-secondary); font-size: 16px; }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Phase legend ── */
+        .legend {
+            display: flex; flex-wrap: wrap; justify-content: center;
+            gap: 16px; margin-bottom: 40px;
+            animation: fadeInUp .6s ease;
+        }
+        .legend-item {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--bg-tertiary); backdrop-filter: blur(8px);
+            border: 1px solid var(--border-color); border-radius: 50px;
+            padding: 8px 16px; font-size: 13px; font-weight: 600;
+            color: var(--text-primary);
+        }
+        .legend-dot {
+            width: 12px; height: 12px; border-radius: 50%;
+        }
+
+        /* ── Process flow ── */
+        .flow-wrapper {
+            display: flex; flex-direction: column; gap: 20px;
+        }
+
+        /* Phase row */
+        .phase-row {
+            display: flex; align-items: stretch; gap: 0;
+            background: var(--bg-tertiary); backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color); border-radius: 20px;
+            overflow: hidden; box-shadow: var(--shadow-sm);
+            transition: box-shadow .35s ease, transform .35s ease;
+            animation: fadeInUp .6s ease;
+        }
+        .phase-row:nth-child(1) { animation-delay: .05s; }
+        .phase-row:nth-child(2) { animation-delay: .15s; }
+        .phase-row:nth-child(3) { animation-delay: .25s; }
+        .phase-row:nth-child(4) { animation-delay: .35s; }
+        .phase-row:hover { box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+
+        /* Phase label column */
+        .phase-label {
+            min-width: 130px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; gap: 10px;
+            padding: 28px 20px; color: white; font-weight: 700;
+            font-size: 15px; text-align: center;
+        }
+        .phase-label .phase-icon { font-size: 32px; }
+        .phase-label .phase-num {
+            font-size: 11px; opacity: .8; letter-spacing: .5px; text-transform: uppercase;
+        }
+
+        .phase-row[data-phase="1"] .phase-label { background: linear-gradient(180deg, #4a90e2, #357abd); }
+        .phase-row[data-phase="2"] .phase-label { background: linear-gradient(180deg, #2ecc71, #27ae60); }
+        .phase-row[data-phase="3"] .phase-label { background: linear-gradient(180deg, #e67e22, #d35400); }
+        .phase-row[data-phase="4"] .phase-label { background: linear-gradient(180deg, #9b59b6, #8e44ad); }
+
+        /* Steps area */
+        .steps-area {
+            flex: 1; display: flex; align-items: center;
+            padding: 20px 24px; gap: 0; overflow-x: auto;
+        }
+
+        /* Individual step */
+        .step {
+            display: flex; flex-direction: column;
+            align-items: center; text-align: center;
+            min-width: 120px; padding: 0 8px;
+        }
+        .step-box {
+            width: 100px; min-height: 70px;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center; gap: 6px;
+            background: var(--bg-secondary);
+            border: 1.5px solid var(--border-color);
+            border-radius: 14px; padding: 12px 10px;
+            font-size: 13px; font-weight: 600; color: var(--text-primary);
+            transition: all .3s ease; cursor: default;
+            position: relative;
+        }
+        .step-box:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-color);
+            box-shadow: var(--shadow-sm);
+            transform: scale(1.05);
+        }
+        .step-box .step-icon { font-size: 22px; }
+        .step-box .step-name { line-height: 1.3; }
+
+        /* Phase color accents on step-box */
+        .phase-row[data-phase="1"] .step-box { border-top: 3px solid #4a90e2; }
+        .phase-row[data-phase="2"] .step-box { border-top: 3px solid #2ecc71; }
+        .phase-row[data-phase="3"] .step-box { border-top: 3px solid #e67e22; }
+        .phase-row[data-phase="4"] .step-box { border-top: 3px solid #9b59b6; }
+
+        .step-badge {
+            font-size: 10px; font-weight: 600; padding: 3px 7px;
+            border-radius: 6px; margin-top: 6px;
+        }
+
+        /* Arrow between steps */
+        .arrow {
+            font-size: 20px; color: var(--text-secondary);
+            padding: 0 4px; flex-shrink: 0; line-height: 1;
+        }
+
+        /* Vertical connector between phases */
+        .phase-connector {
+            display: flex; justify-content: center; align-items: center;
+            height: 28px; position: relative;
+        }
+        .phase-connector::before {
+            content: '';
+            position: absolute; left: 50%; top: 0;
+            width: 2px; height: 100%;
+            background: linear-gradient(180deg, var(--border-color), var(--accent-color), var(--border-color));
+        }
+        .phase-connector-dot {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 2px solid var(--accent-color);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; z-index: 1;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ── Responsible persons section ── */
+        .persons-section {
+            margin-top: 40px;
+            animation: fadeInUp .6s .4s both;
+        }
+        .section-title {
+            font-size: 20px; font-weight: 700; color: var(--text-primary);
+            margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+        }
+        .section-title::before {
+            content: ''; width: 4px; height: 24px; border-radius: 2px;
+            background: linear-gradient(135deg, var(--accent-color), var(--phase-4));
+        }
+        .persons-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        .person-card {
+            background: var(--bg-tertiary); backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color); border-radius: 14px;
+            padding: 20px; text-align: center;
+            transition: all .35s ease; box-shadow: var(--shadow-sm);
+        }
+        .person-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); border-color: var(--accent-color); }
+        .person-avatar { font-size: 36px; margin-bottom: 10px; }
+        .person-name { font-weight: 700; font-size: 16px; color: var(--text-primary); margin-bottom: 4px; }
+        .person-role { font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
+        .person-tasks {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+        }
+        .task-chip {
+            font-size: 11px; padding: 3px 9px; border-radius: 8px;
+            font-weight: 600;
+        }
+
+        /* ── Footer ── */
+        .page-footer {
+            text-align: center; margin-top: 60px; padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary); font-size: 13px;
+            display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;
+        }
+        .footer-link { color: var(--accent-color); text-decoration: none; }
+        .footer-link:hover { text-decoration: underline; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-header h1 { font-size: 26px; }
+            .phase-label { min-width: 90px; padding: 20px 12px; font-size: 13px; }
+            .phase-label .phase-icon { font-size: 24px; }
+            .step-box { width: 88px; font-size: 12px; }
+            .nav-tabs-container { overflow-x: auto; }
+            .nav-tab { flex: 0 0 auto; padding: 14px 14px; font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+
+    <nav class="nav-tabs">
+        <div class="nav-tabs-container">
+            <a href="dashboard.html"      class="nav-tab" id="nav-dashboard">📊 업무 현황</a>
+            <a href="meeting-result.html" class="nav-tab" id="nav-meeting">📋 회의록</a>
+            <a href="chart.html"          class="nav-tab" id="nav-chart">📈 매출 현황</a>
+            <a href="diagram.html"        class="nav-tab" id="nav-diagram">🔄 업무 프로세스</a>
+            <a href="report.html"         class="nav-tab" id="nav-report">📊 사이트 분석</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>🔄 마케팅팀 업무 프로세스</h1>
+            <p>기획 → 제작 → 실행 → 분석의 전체 워크플로우</p>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#4a90e2"></div>1단계 · 기획</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#2ecc71"></div>2단계 · 제작</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#e67e22"></div>3단계 · 실행</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#9b59b6"></div>4단계 · 분석</div>
+        </div>
+
+        <!-- Flow diagram -->
+        <div class="flow-wrapper">
+
+            <!-- Phase 1 : 기획 -->
+            <div class="phase-row" data-phase="1">
+                <div class="phase-label">
+                    <span class="phase-icon">🎯</span>
+                    <span>기획</span>
+                    <span class="phase-num">Phase 1</span>
+                </div>
+                <div class="steps-area">
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">🔍</span>
+                            <span class="step-name">시장·경쟁사 조사</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(74,144,226,.15);color:#4a90e2">박사원</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">🎯</span>
+                            <span class="step-name">타겟 고객 분석</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(74,144,226,.15);color:#4a90e2">정팀장</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">📝</span>
+                            <span class="step-name">캠페인 기획안 작성</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(74,144,226,.15);color:#4a90e2">김대리</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">✅</span>
+                            <span class="step-name">기획안 검토·승인</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(74,144,226,.15);color:#4a90e2">정팀장</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">💰</span>
+                            <span class="step-name">예산 확정</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(74,144,226,.15);color:#4a90e2">정팀장</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="phase-connector"><div class="phase-connector-dot">↕</div></div>
+
+            <!-- Phase 2 : 제작 -->
+            <div class="phase-row" data-phase="2">
+                <div class="phase-label">
+                    <span class="phase-icon">🎬</span>
+                    <span>제작</span>
+                    <span class="phase-num">Phase 2</span>
+                </div>
+                <div class="steps-area">
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">🖼️</span>
+                            <span class="step-name">콘텐츠 기획</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(46,204,113,.15);color:#2ecc71">김대리</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">🎥</span>
+                            <span class="step-name">영상·이미지 제작</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(46,204,113,.15);color:#2ecc71">박사원</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">🤝</span>
+                            <span class="step-name">인플루언서 협업</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(46,204,113,.15);color:#2ecc71">이과장</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">📋</span>
+                            <span class="step-name">콘텐츠 리뷰</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(46,204,113,.15);color:#2ecc71">정팀장</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">🚀</span>
+                            <span class="step-name">최종 승인</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(46,204,113,.15);color:#2ecc71">정팀장</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="phase-connector"><div class="phase-connector-dot">↕</div></div>
+
+            <!-- Phase 3 : 실행 -->
+            <div class="phase-row" data-phase="3">
+                <div class="phase-label">
+                    <span class="phase-icon">⚡</span>
+                    <span>실행</span>
+                    <span class="phase-num">Phase 3</span>
+                </div>
+                <div class="steps-area">
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">📱</span>
+                            <span class="step-name">SNS 콘텐츠 업로드</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(230,126,34,.15);color:#e67e22">김대리</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">📣</span>
+                            <span class="step-name">광고 집행</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(230,126,34,.15);color:#e67e22">이과장</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">🌐</span>
+                            <span class="step-name">채널별 모니터링</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(230,126,34,.15);color:#e67e22">박사원</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">💬</span>
+                            <span class="step-name">고객 반응 대응</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(230,126,34,.15);color:#e67e22">김대리</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">🔧</span>
+                            <span class="step-name">실시간 최적화</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(230,126,34,.15);color:#e67e22">이과장</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="phase-connector"><div class="phase-connector-dot">↕</div></div>
+
+            <!-- Phase 4 : 분석 -->
+            <div class="phase-row" data-phase="4">
+                <div class="phase-label">
+                    <span class="phase-icon">📊</span>
+                    <span>분석</span>
+                    <span class="phase-num">Phase 4</span>
+                </div>
+                <div class="steps-area">
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">📉</span>
+                            <span class="step-name">KPI 측정</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(155,89,182,.15);color:#9b59b6">박사원</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">🧪</span>
+                            <span class="step-name">A/B 테스트 분석</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(155,89,182,.15);color:#9b59b6">박사원</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">📑</span>
+                            <span class="step-name">주간 보고서 작성</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(155,89,182,.15);color:#9b59b6">김대리</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">🗣️</span>
+                            <span class="step-name">팀 성과 리뷰</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(155,89,182,.15);color:#9b59b6">정팀장</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div class="step">
+                        <div class="step-box">
+                            <span class="step-icon">🔁</span>
+                            <span class="step-name">다음 사이클 반영</span>
+                        </div>
+                        <span class="task-chip" style="background:rgba(155,89,182,.15);color:#9b59b6">정팀장</span>
+                    </div>
+                </div>
+            </div>
+        </div><!-- /flow-wrapper -->
+
+        <!-- Responsible persons -->
+        <div class="persons-section">
+            <div class="section-title">👥 팀원별 담당 업무</div>
+            <div class="persons-grid">
+                <div class="person-card">
+                    <div class="person-avatar">👩‍💼</div>
+                    <div class="person-name">정팀장</div>
+                    <div class="person-role">마케팅 팀장</div>
+                    <div class="person-tasks">
+                        <span class="task-chip" style="background:rgba(74,144,226,.15);color:#4a90e2">기획 총괄</span>
+                        <span class="task-chip" style="background:rgba(46,204,113,.15);color:#2ecc71">최종 승인</span>
+                        <span class="task-chip" style="background:rgba(155,89,182,.15);color:#9b59b6">성과 리뷰</span>
+                    </div>
+                </div>
+                <div class="person-card">
+                    <div class="person-avatar">👨‍💻</div>
+                    <div class="person-name">이과장</div>
+                    <div class="person-role">마케팅 과장</div>
+                    <div class="person-tasks">
+                        <span class="task-chip" style="background:rgba(46,204,113,.15);color:#2ecc71">인플루언서 협업</span>
+                        <span class="task-chip" style="background:rgba(230,126,34,.15);color:#e67e22">광고 집행</span>
+                        <span class="task-chip" style="background:rgba(230,126,34,.15);color:#e67e22">최적화</span>
+                    </div>
+                </div>
+                <div class="person-card">
+                    <div class="person-avatar">👩‍🎨</div>
+                    <div class="person-name">김대리</div>
+                    <div class="person-role">마케팅 대리</div>
+                    <div class="person-tasks">
+                        <span class="task-chip" style="background:rgba(74,144,226,.15);color:#4a90e2">기획안 작성</span>
+                        <span class="task-chip" style="background:rgba(230,126,34,.15);color:#e67e22">SNS 운영</span>
+                        <span class="task-chip" style="background:rgba(155,89,182,.15);color:#9b59b6">보고서 작성</span>
+                    </div>
+                </div>
+                <div class="person-card">
+                    <div class="person-avatar">👨‍🎬</div>
+                    <div class="person-name">박사원</div>
+                    <div class="person-role">마케팅 사원</div>
+                    <div class="person-tasks">
+                        <span class="task-chip" style="background:rgba(74,144,226,.15);color:#4a90e2">경쟁사 분석</span>
+                        <span class="task-chip" style="background:rgba(46,204,113,.15);color:#2ecc71">영상 제작</span>
+                        <span class="task-chip" style="background:rgba(155,89,182,.15);color:#9b59b6">KPI 측정</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-footer">
+            <a href="dashboard.html" class="footer-link">← 대시보드로 돌아가기</a>
+            <span>|</span>
+            <span>마케팅팀 업무 프로세스 v1.0</span>
+        </div>
+    </div><!-- /container -->
+
+    <script>
+        // ── 다크모드 ──────────────────────────────────────
+        const themeToggle  = document.getElementById('themeToggle');
+        const htmlEl       = document.documentElement;
+
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        htmlEl.setAttribute('data-theme', savedTheme);
+        themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+        themeToggle.addEventListener('click', () => {
+            const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            htmlEl.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            themeToggle.textContent = next === 'dark' ? '☀️' : '🌙';
+        });
+
+        // ── 활성 탭 ──────────────────────────────────────
+        function setActiveNav() {
+            const page = window.location.pathname.split('/').pop() || 'dashboard.html';
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            const map = {
+                'dashboard.html':      'nav-dashboard',
+                'meeting-result.html': 'nav-meeting',
+                'chart.html':          'nav-chart',
+                'diagram.html':        'nav-diagram',
+                'report.html':         'nav-report'
+            };
+            const id = map[page];
+            if (id) document.getElementById(id).classList.add('active');
+        }
+        document.addEventListener('DOMContentLoaded', setActiveNav);
+    </script>
+</body>
+</html>

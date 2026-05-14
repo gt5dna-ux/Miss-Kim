@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>김비서 대시보드</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9ff;
+            --bg-tertiary: rgba(255, 255, 255, 0.7);
+            --text-primary: #1a1a2e;
+            --text-secondary: #666680;
+            --accent-color: #4a90e2;
+            --accent-dark: #357abd;
+            --border-color: rgba(74, 144, 226, 0.2);
+            --shadow-sm: 0 2px 8px rgba(74, 144, 226, 0.12);
+            --shadow-md: 0 8px 24px rgba(74, 144, 226, 0.18);
+            --shadow-lg: 0 16px 48px rgba(74, 144, 226, 0.2);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f0f23;
+            --bg-secondary: #1a1a3e;
+            --bg-tertiary: rgba(74, 144, 226, 0.08);
+            --text-primary: #e0e0e0;
+            --text-secondary: #b0b0c8;
+            --accent-color: #6eb3f5;
+            --accent-dark: #5a9fd4;
+            --border-color: rgba(110, 179, 245, 0.15);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(74, 144, 226, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(74, 144, 226, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--bg-tertiary);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent-color);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%);
+            color: white;
+            padding: 30px 20px;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .back-link {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateX(-4px);
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--bg-tertiary);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-sm);
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            border-color: var(--accent-color);
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-6px);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* 할 일 목록 */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-color);
+            transform: translateX(4px);
+        }
+
+        .task-item input[type="checkbox"] {
+            margin-top: 4px;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-color);
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 14px;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .priority-badge {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+        }
+
+        .priority-high {
+            background: rgba(211, 47, 47, 0.15);
+            color: #ff5757;
+            border: 1px solid rgba(211, 47, 47, 0.3);
+        }
+
+        .priority-medium {
+            background: rgba(245, 124, 0, 0.15);
+            color: #ffb74d;
+            border: 1px solid rgba(245, 124, 0, 0.3);
+        }
+
+        .priority-low {
+            background: rgba(56, 142, 60, 0.15);
+            color: #81c784;
+            border: 1px solid rgba(56, 142, 60, 0.3);
+        }
+
+        .status-badge {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            background: rgba(25, 118, 210, 0.15);
+            color: var(--accent-color);
+            border: 1px solid var(--border-color);
+        }
+
+        /* 주간 일정 */
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .schedule-table th {
+            background: var(--bg-secondary);
+            padding: 14px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--accent-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px 10px 0 0;
+        }
+
+        .schedule-table td {
+            padding: 12px 14px;
+            border: 1px solid var(--border-color);
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .schedule-table tr:nth-child(even) {
+            background: var(--bg-secondary);
+        }
+
+        /* 프로젝트 진행률 */
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .project-item {
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .project-item:last-child {
+            border-bottom: none;
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .project-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .project-progress {
+            font-weight: 600;
+            color: var(--accent-color);
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color) 0%, var(--accent-dark) 100%);
+            border-radius: 10px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 12px rgba(74, 144, 226, 0.4);
+        }
+
+        /* 매출 요약 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            transition: all 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        /* 내비게이션 탭 메뉴 */
+        .nav-tabs {
+            background: var(--bg-tertiary);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 500;
+            padding: 0;
+            margin: 0;
+        }
+
+        .nav-tabs-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            padding: 0 20px;
+            gap: 0;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 16px;
+            text-align: center;
+            border-bottom: 3px solid transparent;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            color: var(--accent-color);
+            background: var(--bg-secondary);
+        }
+
+        .nav-tab.active {
+            color: white;
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%);
+            border-bottom-color: white;
+            box-shadow: 0 -2px 8px rgba(74, 144, 226, 0.2) inset;
+        }
+
+        .nav-tab svg {
+            margin-right: 6px;
+            display: inline-block;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .theme-toggle {
+                top: 10px;
+                right: 10px;
+                font-size: 18px;
+            }
+
+            .nav-tabs-container {
+                overflow-x: auto;
+                gap: 0;
+            }
+
+            .nav-tab {
+                flex: 0 0 auto;
+                padding: 14px 16px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" id="themeToggle" title="다크/라이트 모드 전환">🌙</button>
+
+    <div class="header">
+        <div class="header-content">
+            <a href="index.html" class="back-link">← 메인</a>
+            <div class="header-title">업무 대시보드</div>
+        </div>
+    </div>
+
+    <nav class="nav-tabs">
+        <div class="nav-tabs-container">
+            <a href="dashboard.html" class="nav-tab" id="nav-dashboard">
+                📊 업무 현황
+            </a>
+            <a href="meeting-result.html" class="nav-tab" id="nav-meeting">
+                📋 회의록
+            </a>
+            <a href="chart.html" class="nav-tab" id="nav-chart">
+                📈 매출 현황
+            </a>
+            <a href="diagram.html" class="nav-tab" id="nav-diagram">
+                🔄 업무 프로세스
+            </a>
+            <a href="report.html" class="nav-tab" id="nav-report">
+                📊 사이트 분석
+            </a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-grid">
+            <!-- 1. 할 일 목록 -->
+            <div class="card">
+                <div class="card-title">📋 할 일 목록</div>
+                <div class="task-list" id="taskList"></div>
+            </div>
+
+            <!-- 2. 이번 주 일정 -->
+            <div class="card">
+                <div class="card-title">📅 이번 주 일정</div>
+                <table class="schedule-table" id="scheduleTable">
+                    <thead>
+                        <tr>
+                            <th>요일</th>
+                            <th>일정</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- 3. 프로젝트 진행률 (전체 너비) -->
+            <div class="card" style="grid-column: 1 / -1;">
+                <div class="card-title">📊 프로젝트 진행률</div>
+                <div class="project-list" id="projectList"></div>
+            </div>
+
+            <!-- 4. 매출 요약 (전체 너비) -->
+            <div class="card" style="grid-column: 1 / -1;">
+                <div class="card-title">💰 매출 요약</div>
+                <div class="stats-grid" id="statsGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 다크모드 토글 (index.html과 동일)
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlElement = document.documentElement;
+
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        htmlElement.setAttribute('data-theme', savedTheme);
+        updateThemeToggle(savedTheme);
+
+        function updateThemeToggle(theme) {
+            themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            htmlElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeToggle(newTheme);
+        });
+
+        // 데이터 정의
+        const tasksData = [
+            { task: "3월 프로모션 기획안 작성", priority: "높음", status: "진행중" },
+            { task: "인플루언서 미팅 일정 잡기", priority: "높음", status: "대기" },
+            { task: "영상 광고 3개 추가 제작", priority: "보통", status: "진행중" },
+            { task: "경쟁사 C사 캠페인 분석", priority: "보통", status: "대기" },
+            { task: "4월 신제품 티저 콘텐츠 기획", priority: "높음", status: "대기" },
+            { task: "SNS 계정 주간 콘텐츠 업로드", priority: "보통", status: "완료" },
+            { task: "블로그 포스트 2건 작성", priority: "낮음", status: "대기" },
+            { task: "고객 설문조사 결과 분석", priority: "보통", status: "진행중" },
+            { task: "파트너사 계약서 검토", priority: "높음", status: "대기" },
+            { task: "월간 마케팅 보고서 작성", priority: "높음", status: "대기" },
+            { task: "워크숍 후기 작성하기", priority: "높음", status: "대기", deadline: "5월 15일(금)" }
+        ];
+
+        const scheduleData = {
+            "월": ["10:00 마케팅팀 주간회의", "14:00 신제품 런칭 킥오프 미팅"],
+            "화": ["09:00 3월 프로모션 기획안 마감", "11:00 디자인팀 협업 미팅", "15:00 파트너사 계약서 검토", "19:00 클로드 코드 워크숍 참석"],
+            "수": ["10:00 인플루언서 미팅 (푸드스타일리)", "14:00 고객 설문 결과 공유", "16:00 콘텐츠 편집 회의"],
+            "목": ["09:30 영상 광고 촬영 (스튜디오)", "13:00 점심 미팅 — 광고 대행사", "15:00 SNS 콘텐츠 리뷰"],
+            "금": ["10:00 유튜브 채널 리뉴얼 최종 검토", "14:00 주간 성과 리뷰", "16:00 다음 주 콘텐츠 캘린더 확정"]
+        };
+
+        const projectsData = [
+            { name: "봄맞이 프로모션", progress: 65 },
+            { name: "신제품 런칭 캠페인", progress: 20 },
+            { name: "인플루언서 협업", progress: 35 },
+            { name: "유튜브 채널 리뉴얼", progress: 80 },
+            { name: "고객 리텐션 프로그램", progress: 10 },
+            { name: "홈페이지 리뉴얼", progress: 45 }
+        ];
+
+        const salesData = [
+            { label: "총 매출액", value: "71.0백만원" },
+            { label: "총 판매량", value: "1,664개" },
+            { label: "주요 상품", value: "무선 이어폰" },
+            { label: "최대 지역", value: "서울" }
+        ];
+
+        // 1. 할 일 목록 렌더링
+        function renderTasks() {
+            const taskList = document.getElementById("taskList");
+            taskList.innerHTML = tasksData.map((task, index) => `
+                <div class="task-item">
+                    <input type="checkbox" ${task.status === "완료" ? "checked" : ""}>
+                    <div class="task-content">
+                        <div class="task-title" style="${task.status === "완료" ? "text-decoration: line-through; opacity: 0.6;" : ""}">${task.task}</div>
+                        <div class="task-meta">
+                            <span class="priority-badge priority-${task.priority === "높음" ? "high" : task.priority === "보통" ? "medium" : "low"}">
+                                ${task.priority}
+                            </span>
+                            <span class="status-badge">${task.status}</span>
+                            ${task.deadline ? `<span class="status-badge" style="background:rgba(255,87,87,0.15);color:#ff5757;border-color:rgba(255,87,87,0.3);">📅 ${task.deadline}</span>` : ""}
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // 2. 주간 일정 렌더링
+        function renderSchedule() {
+            const tbody = document.querySelector(".schedule-table tbody");
+            tbody.innerHTML = Object.entries(scheduleData).map(([day, schedules]) => `
+                <tr>
+                    <td><strong>${day}</strong></td>
+                    <td>${schedules.join("<br>")}</td>
+                </tr>
+            `).join("");
+        }
+
+        // 3. 프로젝트 진행률 렌더링
+        function renderProjects() {
+            const projectList = document.getElementById("projectList");
+            projectList.innerHTML = projectsData.map(project => `
+                <div class="project-item">
+                    <div class="project-header">
+                        <span class="project-name">${project.name}</span>
+                        <span class="project-progress">${project.progress}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${project.progress}%"></div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // 4. 매출 요약 렌더링
+        function renderStats() {
+            const statsGrid = document.getElementById("statsGrid");
+            statsGrid.innerHTML = salesData.map(stat => `
+                <div class="stat-card">
+                    <div class="stat-value">${stat.value}</div>
+                    <div class="stat-label">${stat.label}</div>
+                </div>
+            `).join("");
+        }
+
+        // 현재 페이지에 따라 활성 탭 표시
+        function setActiveNav() {
+            const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
+
+            // 모든 탭에서 active 클래스 제거
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // 현재 페이지에 해당하는 탭에 active 클래스 추가
+            if (currentPage === 'dashboard.html' || currentPage === '') {
+                document.getElementById('nav-dashboard').classList.add('active');
+            } else if (currentPage === 'meeting-result.html') {
+                document.getElementById('nav-meeting').classList.add('active');
+            } else if (currentPage === 'chart.html') {
+                document.getElementById('nav-chart').classList.add('active');
+            } else if (currentPage === 'diagram.html') {
+                document.getElementById('nav-diagram').classList.add('active');
+            } else if (currentPage === 'report.html') {
+                document.getElementById('nav-report').classList.add('active');
+            }
+        }
+
+        // 초기 렌더링
+        document.addEventListener("DOMContentLoaded", () => {
+            setActiveNav();
+            renderTasks();
+            renderSchedule();
+            renderProjects();
+            renderStats();
+
+            // 체크박스 상호작용
+            document.querySelectorAll(".task-item input[type='checkbox']").forEach((checkbox, index) => {
+                checkbox.addEventListener("change", (e) => {
+                    const taskTitle = e.target.nextElementSibling.querySelector(".task-title");
+                    if (e.target.checked) {
+                        taskTitle.style.textDecoration = "line-through";
+                        taskTitle.style.opacity = "0.6";
+                    } else {
+                        taskTitle.style.textDecoration = "none";
+                        taskTitle.style.opacity = "1";
+                    }
+                });
+            });
+        });
+
+        // 다른 페이지에서 이 파일의 스크립트를 로드할 경우를 위해
+        // 페이지 로드 후에도 활성 탭 설정
+        window.addEventListener('load', setActiveNav);
+    </script>
+</body>
+</html>
